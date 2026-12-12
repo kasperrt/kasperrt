@@ -1,6 +1,7 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
 import { getPageProjects } from "../../../data/projects";
+import { getWritingEntries } from "../../../data/writing";
 import { createDesktopOg, type DesktopOg } from "../../../utils/desktop-og";
 import { formatReadingTime } from "../../../utils/readingTime";
 import { buildErrorResponse } from "../../../utils/build-error";
@@ -8,7 +9,7 @@ import { buildErrorResponse } from "../../../utils/build-error";
 export const prerender = true;
 
 export const getStaticPaths: GetStaticPaths = async () => {
-  const posts = (await getCollection("blog")).sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+  const posts = await getCollection("blog");
   const projects = getPageProjects();
   const cards: Record<string, DesktopOg> = {
     home: {
@@ -29,12 +30,11 @@ export const getStaticPaths: GetStaticPaths = async () => {
       windowTitle: "Writing",
       title: "Writing",
       subtitle: "Mostly tech, occasionally everything else.",
-      rows: posts
-        .filter((post) => !post.data.draft)
+      rows: getWritingEntries(posts)
         .slice(0, 3)
-        .map((post) => ({
-          label: post.data.title,
-          detail: post.data.pubDate.toISOString().slice(0, 10),
+        .map((entry) => ({
+          label: entry.title,
+          detail: entry.pubDate.toISOString().slice(0, 10),
         })),
     },
     cv: {
