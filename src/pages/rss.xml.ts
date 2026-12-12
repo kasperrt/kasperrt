@@ -2,17 +2,16 @@ import type { APIContext } from "astro";
 import rss from "@astrojs/rss";
 import { getCollection } from "astro:content";
 import { blogIndexMeta } from "~/data/meta";
+import { getWritingEntries } from "~/data/writing";
 
 export async function GET(context: APIContext) {
-  const posts = await getCollection("blog", ({ data }) => !data.draft);
-  const items = posts
-    .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime())
-    .map((post) => ({
-      title: post.data.title,
-      description: post.data.description,
-      pubDate: post.data.pubDate,
-      link: `/blog/${post.id}`,
-    }));
+  const entries = getWritingEntries(await getCollection("blog"));
+  const items = entries.map(({ title, description, pubDate, link, external }) => ({
+    title,
+    description: external ? `${description} (${external.label})` : description,
+    pubDate,
+    link,
+  }));
 
   return rss({
     title: blogIndexMeta.title,
