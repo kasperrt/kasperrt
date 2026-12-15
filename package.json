@@ -25,7 +25,7 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.9",
-    "@astrojs/rss": "4.0.19",
+    "@astrojs/rss": "4.0.20",
     "@astrojs/sitemap": "3.7.3",
     "@biomejs/biome": "2.5.3",
     "@tailwindcss/vite": "4.3.2",
