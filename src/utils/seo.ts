@@ -1,8 +1,8 @@
+import { profileDescription } from "../data/meta";
+
 const SITE_URL = "https://kasperrt.me";
 const PERSON_ID = `${SITE_URL}/#person`;
 const WEBSITE_ID = `${SITE_URL}/#website`;
-const PERSON_DESCRIPTION =
-  "CTO, cofounder, and software engineer in Oslo working with AI security, Go, React, TypeScript, PostgreSQL, product engineering, and web architecture.";
 
 interface BlogPostingJsonLd {
   canonicalUrl: string;
@@ -26,14 +26,14 @@ export function createPersonJsonLd() {
     givenName: "Kasper",
     familyName: "Rynning-Tønnesen",
     alternateName: "kasperrt",
-    description: PERSON_DESCRIPTION,
+    description: profileDescription,
     url: SITE_URL,
     image: absoluteUrl("/portrait.webp"),
     email: "mailto:kasper@rynning-toennesen.email",
     jobTitle: ["CTO", "Cofounder", "Software Engineer"],
     worksFor: {
       "@type": "Organization",
-      name: "embroidery",
+      name: "Embroidery",
       url: "https://embroidery.io",
     },
     alumniOf: {
@@ -49,6 +49,8 @@ export function createPersonJsonLd() {
     },
     sameAs: ["https://github.com/kasperrt", "https://www.linkedin.com/in/kasperrt/"],
     knowsAbout: [
+      "Engineering management",
+      "Cybersecurity",
       "AI security",
       "AI agents",
       "Software engineering",

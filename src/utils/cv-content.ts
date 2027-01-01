@@ -13,23 +13,3 @@ export async function loadCvContent() {
   );
   return { ...entries, experiences };
 }
-
-type CvContent = Awaited<ReturnType<typeof loadCvContent>>;
-type RenderedExperience = CvContent["experiences"][number];
-
-interface ExperienceGroup {
-  company: RenderedExperience;
-  roles: RenderedExperience[];
-}
-
-export function groupExperiences(experiences: RenderedExperience[]) {
-  const groups: ExperienceGroup[] = [];
-  for (const experience of experiences) {
-    if (experience.data.where) {
-      groups.push({ company: experience, roles: [] });
-      continue;
-    }
-    groups.at(-1)?.roles.push(experience);
-  }
-  return groups;
-}

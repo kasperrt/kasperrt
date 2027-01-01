@@ -20,6 +20,18 @@ export function getCvEntries(entries: MoreEntry[]) {
   return { experiences, skills, educations };
 }
 
+export function groupExperiences<T extends ExperienceEntry>(experiences: T[]) {
+  const groups: { company: T; roles: T[] }[] = [];
+  for (const entry of experiences) {
+    if (entry.data.where) {
+      groups.push({ company: entry, roles: [] });
+      continue;
+    }
+    groups.at(-1)?.roles.push(entry);
+  }
+  return groups;
+}
+
 export function formatCvDateRange(from = "", to?: string, separator = " – ") {
   if (to === undefined) {
     return from;

@@ -6,4 +6,4 @@ from: "2018"
 positions:
   - Summer Internship
 ---
-Led the setup of a mobile banking solution for yABank, working full-stack to develop and implement the backend infrastructure. Focused on seamless integration between the backend systems and the mobile app, ensuring a smooth and secure user experience.
+Led development of yABank's mobile banking backend and connected it to the app.

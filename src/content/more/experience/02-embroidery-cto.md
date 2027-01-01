@@ -7,4 +7,6 @@ to: ""
 positions:
   - CTO & Cofounder
 ---
-Responsible for technical direction, architecture, and engineering execution at Embroidery.
+Led engineering through the company's acquisition less than six months after launch.
+
+Designed and built a distributed, asynchronous AI inference pipeline for near-real-time threat detection and automated investigations.

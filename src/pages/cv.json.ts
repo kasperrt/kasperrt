@@ -1,6 +1,7 @@
 import type { APIRoute } from "astro";
 import { getCollection, type CollectionEntry } from "astro:content";
 import type { CvEntry, Education, Experience, Skills } from "../schemas/more";
+import { formatCvDateRange } from "../utils/cv";
 
 type EducationGrade = Education["grades"][number];
 type ExperienceEntry = CollectionEntry<"more"> & { data: Experience };
@@ -21,13 +22,7 @@ function buildExperienceLines(entries: ExperienceEntry[]) {
     const { from, to, where, positions, skills } = entry.data;
     const lines: string[] = [];
 
-    let date = "";
-    if (from) {
-      date = String(from);
-      if (to !== undefined) {
-        date += ` - ${to}`;
-      }
-    }
+    const date = formatCvDateRange(from, to, " - ");
     const role = positions?.join(" / ") ?? "";
     const heading = [[date, where].filter(Boolean).join(" | "), role].filter(Boolean).join(" / ");
 

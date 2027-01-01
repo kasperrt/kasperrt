@@ -11,4 +11,4 @@ skills:
   - PHP
   - Go
 ---
-Norwegian state-owned company that provides high-speed internet and IT infrastructure services to research and educational institutions in Norway.
+Norway's national network for research and education.

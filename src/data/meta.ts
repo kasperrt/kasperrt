@@ -1,7 +1,11 @@
+export const currentRole = "CTO & cofounder of Embroidery (acquired)";
+export const previousRole = "Former VP of Engineering at Pistachio";
+export const profileDescription =
+  "Kasper Rynning-Tønnesen is CTO and cofounder of Embroidery (acquired), which detects insider threats and unsafe AI agent behavior. He was VP of Engineering at Pistachio.";
+
 export const rootMeta = {
   title: "kasper rynning-tønnesen",
-  description:
-    "Kasper Rynning-Tønnesen is a CTO and software engineer in Oslo, Norway, working with Go, React, TypeScript, PostgreSQL, product engineering, and web architecture.",
+  description: profileDescription,
   robots: "index, follow",
   ogImage: "/og/desktop/home.png",
   ogImageAlt: "Kasper Rynning-Tønnesen's homepage in a classic desktop window on a lilac background.",
@@ -13,8 +17,7 @@ export const rootMeta = {
 
 export const resumeMeta = {
   title: "CV | kasper rynning-tønnesen",
-  description:
-    "View the CV of Kasper Rynning-Tønnesen, a CTO and software engineer with experience in full-stack development, React, Go, TypeScript, and scalable web architecture.",
+  description: `Kasper Rynning-Tønnesen · ${currentRole} · ${previousRole} · Oslo, Norway`,
   robots: "index, follow",
   ogImage: "/og/desktop/cv.png",
   ogImageWidth: 1200,

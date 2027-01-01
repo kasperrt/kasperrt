@@ -13,6 +13,6 @@ skills:
   - Node.js
   - Go
   - PostgreSQL
-  - MicroServices
+  - Microservices
 ---
-One of Norway's largest media conglomerates, home to brands like Dagbladet, Se&Hør, Børsen, and more. Worked across a wide range of systems, from frontend applications to designing recommender systems and delivering real-time content.
+Norwegian media group behind Dagbladet, Se og Hør and Børsen.

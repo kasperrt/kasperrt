@@ -6,4 +6,4 @@ from: "2022"
 positions:
   - Lead Architect
 ---
-Held overall architectural responsibility for Aller Media's distributed applications, both frontend and backend.
+Designed distributed frontend and backend systems for content recommendations and real-time publishing.

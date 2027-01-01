@@ -10,12 +10,12 @@ skills:
   - Go
   - React
   - TypeScript
-  - PostgreSQL
-  - MicroServices
   - Node.js
-  - Docker
-  - TailwindCSS
-  - Terraform
+  - Tailwind CSS
+  - PostgreSQL
   - SQLite
+  - Microservices
+  - Docker
+  - Terraform
 ---
-A fully automated cybersecurity awareness training program that adapts to each individual in your organization using AI, machine learning, and distributed microservices, all wrapped in a cutting-edge frontend. It's designed to require minimal setup, keeping both IT admins and end users secure without disrupting their day-to-day work.
+Pistachio automates phishing simulations and uses machine learning to tailor training to each employee.
