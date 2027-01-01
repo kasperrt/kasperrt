@@ -1,9 +1,10 @@
 ---
 type: skills
-order: 3
+order: 4
 area: "Architecture & Tools"
 points:
-  - MicroServices
+  - Microservices
+  - Google Cloud Pub/Sub
   - Docker
   - Terraform
   - Kubernetes

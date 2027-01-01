@@ -1,5 +1,6 @@
 import type { APIRoute, GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
+import { currentRole, previousRole } from "../../../data/meta";
 import { getPageProjects } from "../../../data/projects";
 import { getWritingEntries } from "../../../data/writing";
 import { createDesktopOg, type DesktopOg } from "../../../utils/desktop-og";
@@ -16,7 +17,8 @@ export const getStaticPaths: GetStaticPaths = async () => {
       kind: "home",
       windowTitle: "kasperrt.me",
       title: "Kasper Rynning-Tønnesen",
-      subtitle: "Cofounder & CTO at embroidery.",
+      subtitle: currentRole,
+      summary: previousRole,
     },
     projects: {
       kind: "listing",
@@ -43,9 +45,8 @@ export const getStaticPaths: GetStaticPaths = async () => {
       title: "Kasper Rynning-Tønnesen",
       subtitle: "Curriculum Vitae · Oslo, Norway",
       rows: [
-        { label: "CTO & cofounder at embroidery", detail: "" },
-        { label: "Previously VP of Engineering at Pistachio", detail: "" },
-        { label: "Go · TypeScript · React · PostgreSQL", detail: "" },
+        { label: currentRole, detail: "" },
+        { label: previousRole, detail: "" },
       ],
     },
   };

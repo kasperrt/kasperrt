@@ -1,6 +1,6 @@
 import PDFDocument from "pdfkit";
 import type { CollectionEntry } from "astro:content";
-import { formatCvDateRange, formatGrade, getCvEntries } from "./cv";
+import { type ExperienceEntry, formatCvDateRange, formatGrade, getCvEntries, groupExperiences } from "./cv";
 import { safeWrapAsync } from "./wrap";
 
 type TextBlock = {
@@ -11,7 +11,7 @@ type TextBlock = {
   color?: string;
   link?: string;
 };
-type Row = { date: string; blocks: TextBlock[]; company?: boolean };
+type Row = { date: string; blocks: TextBlock[] };
 const plainText = (text: string) =>
   text
     .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
@@ -34,24 +34,26 @@ async function renderCvPdf(entries: CollectionEntry<"more">[], portrait: Buffer)
   const left = 36;
   const contentX = 124;
   const contentWidth = doc.page.width - contentX - 36;
+  const rowGap = 3;
+  const sectionHeight = 17;
   let y = 33;
 
-  function textStyle(block: TextBlock) {
+  function textStyle(block: TextBlock, width = contentWidth) {
     doc
       .font(block.font ?? "Helvetica")
       .fontSize(block.size ?? 9)
       .fillColor(block.color ?? "#222222");
-    return { width: contentWidth, lineGap: (block.leading ?? 11.5) - doc.currentLineHeight(), link: block.link };
+    return { width, lineGap: (block.leading ?? 11) - doc.currentLineHeight(true), link: block.link };
   }
-  function height(block: TextBlock) {
-    return doc.heightOfString(block.text, textStyle(block)) + 3;
+  function height(block: TextBlock, width = contentWidth) {
+    return doc.heightOfString(block.text, textStyle(block, width)) + 1;
   }
   function rowHeight(row: Row) {
     return (
       Math.max(
         13,
         row.blocks.reduce((sum, block) => sum + height(block), 0),
-      ) + 5
+      ) + rowGap
     );
   }
   function ensureSpace(required: number) {
@@ -69,12 +71,12 @@ async function renderCvPdf(entries: CollectionEntry<"more">[], portrait: Buffer)
       doc.text(block.text, contentX, y, textStyle(block));
       y += blockHeight;
     }
-    y += 5;
+    y += rowGap;
   }
   function section(title: string, firstRowHeight: number) {
-    ensureSpace(25 + firstRowHeight);
+    ensureSpace(sectionHeight + firstRowHeight);
     doc.font("Helvetica-Bold").fontSize(12).fillColor("#111111").text(title, left, y, { width: 73, align: "right" });
-    y += 25;
+    y += sectionHeight;
   }
 
   doc
@@ -106,38 +108,37 @@ async function renderCvPdf(entries: CollectionEntry<"more">[], portrait: Buffer)
       link: otherLink,
     });
   }
-  y += 90;
+  y += 83;
 
   const sections = getCvEntries(entries);
-  const experienceRows: Row[] = sections.experiences.map((entry) => {
-    const data = entry.data;
-    const blocks: TextBlock[] = [];
-    if (data.where) {
-      blocks.push({ text: data.where, font: "Helvetica-Bold", size: 9.5, link: data.url });
-    }
-    if (data.skills?.length) {
+  function paragraphs(entry: ExperienceEntry) {
+    return (entry.body ?? "")
+      .split(/\n\s*\n/)
+      .map(plainText)
+      .filter(Boolean)
+      .map((text) => ({ text }));
+  }
+  const experienceGroups = groupExperiences(sections.experiences).map(({ company, roles }) => {
+    const { from, to, where, url, skills } = company.data;
+    const blocks: TextBlock[] = [{ text: where ?? "", font: "Helvetica-Bold", size: 10, leading: 13, link: url }];
+    if (skills?.length) {
       blocks.push({
-        text: data.skills.join(", "),
+        text: skills.join(", "),
         font: "Helvetica-Oblique",
         size: 8,
         leading: 10,
         color: "#555555",
       });
     }
-    for (const position of data.positions ?? []) {
-      blocks.push({ text: position, font: "Helvetica-Bold" });
+    blocks.push(...paragraphs(company));
+    const rows: Row[] = [{ date: formatCvDateRange(from, to, " - "), blocks }];
+    for (const role of roles) {
+      rows.push({
+        date: formatCvDateRange(role.data.from, role.data.to, " - "),
+        blocks: [{ text: role.data.positions?.join(" / ") ?? "", font: "Helvetica-Bold" }, ...paragraphs(role)],
+      });
     }
-    for (const paragraph of (entry.body ?? "").split(/\n\s*\n/)) {
-      const text = plainText(paragraph);
-      if (text) {
-        blocks.push({ text });
-      }
-    }
-    return {
-      date: formatCvDateRange(data.from, data.to, " - "),
-      blocks,
-      company: Boolean(data.where),
-    };
+    return { rows, height: rows.reduce((sum, row) => sum + rowHeight(row), 0) };
   });
   function firstRowHeight(rows: Row[]) {
     const [first] = rows;
@@ -146,21 +147,30 @@ async function renderCvPdf(entries: CollectionEntry<"more">[], portrait: Buffer)
     }
     return rowHeight(first);
   }
-  section("Experience", firstRowHeight(experienceRows));
-  for (const [index, row] of experienceRows.entries()) {
-    const next = experienceRows[index + 1];
-    if (row.company && next && !next.company) {
-      ensureSpace(rowHeight(row) + rowHeight(next));
+  section("Experience", experienceGroups[0]?.height ?? 0);
+  for (const group of experienceGroups) {
+    ensureSpace(group.height);
+    for (const row of group.rows) {
+      drawRow(row);
     }
-    drawRow(row);
+    y += 6;
   }
 
-  const skills: Row[] = sections.skills.map((entry) => {
-    return { date: "", blocks: [{ text: `${entry.data.area}: ${entry.data.points.join(", ")}` }] };
+  const labelWidth = 100;
+  const pointsX = contentX + labelWidth + 12;
+  const pointsWidth = contentX + contentWidth - pointsX;
+  const skills = sections.skills.map(({ data }) => {
+    const label = { text: data.area, font: "Helvetica-Bold" };
+    const points = { text: data.points.join(", ") };
+    const rowHeight = Math.max(height(label, labelWidth), height(points, pointsWidth)) + 2;
+    return { label, points, rowHeight };
   });
-  section("Skills", firstRowHeight(skills));
-  for (const row of skills) {
-    drawRow(row);
+  section("Skills", skills[0]?.rowHeight ?? 0);
+  for (const { label, points, rowHeight } of skills) {
+    ensureSpace(rowHeight);
+    doc.text(label.text, contentX, y, textStyle(label, labelWidth));
+    doc.text(points.text, pointsX, y, textStyle(points, pointsWidth));
+    y += rowHeight;
   }
 
   const education: Row[] = sections.educations.map((entry) => {
